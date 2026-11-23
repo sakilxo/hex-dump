@@ -34,3 +34,50 @@ static int skip_input(FILE *in, size_t n) {
     
     return ferror(in) ? -1 : 0;
 }
+
+static void print_line(FILE *out, size_t offset, const unsigned char *buf, size_t n, const hd_options *opt) {
+    fprintf(out, "%08zx: ", offset);
+
+    for (size_t i = 0; i < opt -> cols; i++) {
+        if (i < n)
+            fprintf(out, "%02x", buf[i]);
+        else
+            fputs(" ", out);
+        if ((i + 1) % opt -> group == 0)
+            fputc(' ', out);
+    }
+
+    fputc(' ', out);
+    for (size_t i = 0; i < n; i++)
+        fputc(isprint(buf[i]) ? buf[i] : '.', out); fputc('/n', out);
+}
+
+int hd_dump(FILE *in, FILE *out, const hd_options *opt) {
+    unsigned char buf[HD_MAX_COLS];
+    unsigned char prev[HD_MAX_COLS];
+    size_t offset = opt -> skip;
+    size_t remaining = opt -> limit;
+    bool have_prev = false;
+    bool in_star = false;
+
+
+    if (opt -> cols == 0 || opt -> cols > HD_MAX_COLS || opt -> group == 0) 
+        return -1;
+    
+    if (skip_input(in, opt -> skip) != 0)
+        return -1;
+
+    for (;;) {
+        size_t want = opt -> cols;
+        if (opt -> has_limit) {
+            if (remaining == 0)
+                break;
+            if (remaining < want)
+                want = remaining;
+        }
+
+        size_t n = freed(buf, 1, want, in);
+
+        
+    }
+}
