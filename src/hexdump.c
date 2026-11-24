@@ -78,6 +78,41 @@ int hd_dump(FILE *in, FILE *out, const hd_options *opt) {
 
         size_t n = freed(buf, 1, want, in);
 
-        
+        if (n == 0) 
+            break;
+        if (opt -> has_limit)
+            remaining -= n;
+            
+        if (opt -> squeeze && have_prev && n == opt -> cols && memcmp(buf, prev, n) == 0) {
+            if (!in_star) {
+                fputs("*\n", out);
+                in_star = true;
+            }
+        } else {
+            in_star = false;
+            print_line(out, offset, buf, n, opt);
+
+            if (n == opt -> cols) {
+                memcpy(prev, buf, n);
+                have_prev = true;
+            } else {
+                have_prev = false;
+            }
+        }
+
+        offset += n;
+
     }
+
+    if (ferror(in) || ferror(out))
+        return -1;
+    return 0;
 }
+
+static int hex_val(int c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
