@@ -116,3 +116,32 @@ static int hex_val(int c) {
     return -1;
 }
 
+int hd_reverse(FILE *in, FILE *out) {
+    char *line = NULL;
+    size_t cap = 0;
+
+    while (getline(&line, &cap, in) != -1) {
+        char *p = strchr(line, ':');
+        if (!p)
+            continue;
+        p++;
+
+        for (;;) {
+            if (*p == ' ')
+                p++;
+            int hi = hex_val((unsigned char)p[0]);
+            int lo = (hi >= 0) ? hex_val((unsigned char)p[1]) : -1;
+
+            if (hi < 0 || lo < 0)
+                break;
+
+            fputc((hi << 4) | lo, out);
+            p +=2;
+        }
+    }
+
+    free(line);
+    if (ferror(in) || ferror(out))
+        return -1;
+    return 0;
+}
