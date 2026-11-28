@@ -46,5 +46,81 @@ int main(int argc, char **argv) {
     bool reverse = false;
     int c;
 
+    while ((c = getopt(argc, argv, "n:s:c:g:vrh")) != -1) {
+        switch (c) {
+        case 'n':
+            if (parse_size(optarg, &opt.limit) != 0) {
+                fprintf(stderr, "%s: invalid length '%s' \n", prog, optarg);
+                return 2;
+            }
+            opt.has_limit = true;
+            break;
+        
+        case 's':
+            if (parse_size(optarg, &opt.skip) != 0) {
+                fprintf(stderr, "%s: invalid offset '%s' \n", prog, optarg);
+                return 2;
+            }
+            break;
+
+        case 'c':
+            if (parse_size(optarg, &opt.cols) != 0 || opt.cols == 0 || opt.cols > HD_MAX_COLS) {
+                fprintf(stderr, "%s: columns must be 1-%d \n", prog, HD_MAX_COLS);
+                return 2;
+            }
+            break;
+
+        case 'g':
+            if (parse_size(optarg, &opt.group) != 0 || opt.group == 0) {
+                fprintf(stderr, "%s: group size must be >= 1 \n", prog);
+                return 2;
+            }
+            break;
+        
+        case 'v':
+            opt.squeeze = false;
+            break;
+        
+        case 'r':
+            reverse = true;
+            break;
+
+        case 'h':
+            usage(stdout, prog);
+            return 0;
+
+        default:
+            usage(stderr, prog);
+            return 2;
+        }
+    }
+
+    if (argc - optind > 1) {
+        usage(stderr, prog);
+        return 2;
+    }
+
+    FILE *in = stdin;
+    const char *path = (optind < argc) ? argv[optind] : NULL;
+
+    if (path && strcmp(path, "-") != 0) {
+        in = fopen(path, "rb");
+        if (!in) {
+            fprintf(stderr, "%s: %s: %s \n", prog, path, strerror(errno));
+            return 1;
+        }
+    }
+
+    int rc = reverse ? hd_reverse(in, stdout) : hd_dump(in, stdout, &opt);
     
+    if (in != stdin)
+        fclose(in);
+    if (fflush(stdout) != 0)
+        rc = -1;
+
+    if (rc != 0) {
+        fprintf(stderr, "%s: I/O error \n", prog);
+        return 1;
+    }
+    return 0;
 }
