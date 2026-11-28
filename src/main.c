@@ -1,3 +1,5 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include "../include/hexdump.h"
 #include <stdio.h>
 #include <string.h>
@@ -6,7 +8,6 @@
 #include <unistd.h>
 #include <errno.h>
 
-#define _POSIX_C_SOURCE 200809L
 
 static void usage(FILE *to, const char *prog) {
     fprintf(to,

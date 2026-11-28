@@ -1,9 +1,10 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include "../include/hexdump.h"
 #include <string.h>
 #include <ctype.h>
 #include <stdlib.h>
 
-#define _POSIX_C_SOURCE 200809L
 
 hd_options hd_defualt_options(void) {
     hd_options opt = {
@@ -49,7 +50,7 @@ static void print_line(FILE *out, size_t offset, const unsigned char *buf, size_
 
     fputc(' ', out);
     for (size_t i = 0; i < n; i++)
-        fputc(isprint(buf[i]) ? buf[i] : '.', out); fputc('/n', out);
+        fputc(isprint(buf[i]) ? buf[i] : '.', out); fputc('\n', out);
 }
 
 int hd_dump(FILE *in, FILE *out, const hd_options *opt) {
@@ -76,7 +77,7 @@ int hd_dump(FILE *in, FILE *out, const hd_options *opt) {
                 want = remaining;
         }
 
-        size_t n = freed(buf, 1, want, in);
+        size_t n = fread(buf, 1, want, in);
 
         if (n == 0) 
             break;
