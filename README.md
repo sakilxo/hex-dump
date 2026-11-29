@@ -56,17 +56,17 @@ hex-dump/
 
 ## How It Works
 
-Dumping. hd_dump reads the input in chunks of one line (cols bytes, 16 by default) using fread. For each chunk it prints the offset, then each
+**Dumping**: hd_dump reads the input in chunks of one line (cols bytes, 16 by default) using fread. For each chunk it prints the offset, then each
 byte as two hex digits with a space after every group. A short final line is padded with blanks so the ASCII column stays aligned. Then it prints
 the ASCII view, replacing non-printable bytes with ..
 
-Skipping. -s tries fseek first. If the input is a pipe and seeking fails, it reads and throws away the bytes instead.
+**Skipping**: -s tries fseek first. If the input is a pipe and seeking fails, it reads and throws away the bytes instead.
 
-Squeezing. The previous full line is kept in a buffer. If the next full line is identical (memcmp), a single * is printed and further repeats are
-suppressed until the data changes.
+**Squeezing**: The previous full line is kept in a buffer. If the next full line is identical (memcmp), a single * is printed and further repeats
+are suppressed until the data changes.
 
-Reverse. hd_reverse reads the dump line by line, finds the : after the offset, and decodes pairs of hex digits until it hits padding or the ASCII
-column. Lines without a colon, like *, are ignored, so use -v when you want a dump you can reverse.
+**Reverse**: hd_reverse reads the dump line by line, finds the : after the offset, and decodes pairs of hex digits until it hits padding or the
+ASCII column. Lines without a colon, like *, are ignored, so use -v when you want a dump you can reverse.
 
 ---
 
